@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurateur Bundle MIB</title>
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#cbd5e1; --text:#e5e7eb; --accent:#7c3aed; --accent2:#22d3ee; --danger:#ef4444; }
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:linear-gradient(120deg,#0b1023,#0f172a 35%,#0b1023);color:var(--text);} 
+    .container{max-width:1200px;margin:32px auto;padding:0 16px;}
+    .title{font-size:28px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+    .title span.badge{font-size:12px;font-weight:700;color:#0b1023;background:linear-gradient(90deg,var(--accent),var(--accent2));padding:4px 8px;border-radius:999px}
+    .tabs{display:flex;gap:8px;margin-top:14px}
+    .tab{cursor:pointer;padding:10px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:#0b1224;color:#cbd5e1;font-weight:700}
+    .tab.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0b1023;border-color:transparent}
+    .card{background:rgba(17,24,39,.75);backdrop-filter:saturate(140%) blur(6px);border:1px solid rgba(148,163,184,.18);border-radius:16px;padding:18px;margin-top:18px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .result{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px}
+    .bundle{display:flex;flex-direction:column;gap:10px}
+    .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
+    .muted{color:#94a3b8;font-size:12px}
+    .pill{display:inline-flex;align-items:center;gap:10px;border:1px dashed rgba(148,163,184,.35);padding:8px 12px;border-radius:999px;font-size:13px;margin:2px 6px 6px 0}
+    .scorebar{height:8px;border-radius:999px;background:#0b1224;border:1px solid rgba(148,163,184,.25);overflow:hidden}
+    .scorebar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;background:#0b1224;border:1px solid rgba(148,163,184,.25);border-radius:999px;font-size:12px;color:#cbd5e1}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+    button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700;color:#0b1023;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+    button.outline{background:transparent;color:var(--text);border:1px solid rgba(148,163,184,.35)}
+    select,input[type="number"],textarea,input[type="url"]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:#0b1224;color:#e5e7eb;outline:none}
+    label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+    .price{font-size:28px;font-weight:800}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .warn{background:#331515;border:1px solid var(--danger);color:#fecaca;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px}
+    .pitch-block{margin-top:12px;border-left:3px solid var(--accent);padding-left:12px}
+    .hidden{display:none}
+    .list{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+    .row{display:grid;grid-template-columns:1fr .8fr auto;gap:8px;align-items:center;margin:6px 0}
+    .link{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#0b1224;border:1px solid rgba(148,163,184,.25);color:#cbd5e1;text-decoration:none}
+    .price-note{font-size:11px;color:#9ca3af}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">Configurateur Bundle MIB <span class="badge">Recommandation instantanée</span></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="reco">Reco</button>
+      <button class="tab" data-tab="docs">Documents</button>
+      <button class="tab" data-tab="compet">Concurrence</button>
+    </div>
+
+    <!-- TAB RECO -->
+    <section id="tab-reco">
+      <div class="grid">
+        <div class="card">
+          <h3>1) Profil client</h3>
+          <label>Secteur</label>
+          <select id="secteur">
+            <option> Santé </option>
+            <option> Industrie </option>
+            <option> Finance </option>
+            <option> Éducation </option>
+            <option> Administration </option>
+            <option> Commerce </option>
+            <option> BTP </option>
+            <option> Transport </option>
+            <option> Énergie </option>
+            <option> Autre </option>
+          </select>
+
+          <div class="two-col">
+            <div>
+              <label>Taille (nb d'employés / licences)</label>
+              <select id="taille">
+                <option>1-10</option>
+                <option>11-50</option>
+                <option>51-100</option>
+                <option>101-250</option>
+                <option>250-1000</option>
+                <option>1000+</option>
+              </select>
+            </div>
+            <div>
+              <label>Nombre de licences (estimation)</label>
+              <input id="licences" type="number" min="1" value="25" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label>Maturité cybersécurité</label>
+              <select id="maturite">
+                <option>Faible</option>
+                <option>Moyenne</option>
+                <option>Élevée</option>
+              </select>
+            </div>
+            <div>
+              <label>Budget / Sensibilité prix</label>
+              <select id="budget">
+                <option>Faible</option>
+                <option>Moyen</option>
+                <option>Élevé</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Contraintes réglementaires fortes ? (RGPD, DORA, NIS2, ANSSI …)</label>
+          <select id="reglement">
+            <option>Oui</option>
+            <option>Non</option>
+          </select>
+
+          <label>Organisation multi-sites / prestataires externes ?</label>
+          <select id="multisites">
+            <option>Oui</option>
+            <option>Non</option>
+          </select>
+
+          <label>Principaux pain points</label>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" value="phishing"/> Phishing </label>
+            <label class="chip"><input type="checkbox" value="fraude"/> Fraude / Faux RIB </label>
+            <label class="chip"><input type="checkbox" value="conformite"/> Conformité </label>
+            <label class="chip"><input type="checkbox" value="acces"/> Accès partagés </label>
+            <label class="chip"><input type="checkbox" value="sensibilisation"/> Sensibilisation </label>
+            <label class="chip"><input type="checkbox" value="gouvernance"/> Gouvernance </label>
+            <label class="chip"><input type="checkbox" value="ransomware"/> Ransomware </label>
+            <label class="chip"><input type="checkbox" value="rotation"/> Rotation du personnel </label>
+          </div>
+
+          <div class="actions">
+            <button id="btnReco">Générer la recommandation</button>
+            <button class="outline" id="btnReset">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2) Résultat – Bundle recommandé</h3>
+          <div id="result" class="result">
+            <div class="bundle">
+              <div id="bundlePills"></div>
+              <div class="kv">
+                <div><div class="muted">Prix / utilisateur (indicatif)</div><div class="price" id="priceUser">–</div></div>
+                <div><div class="muted">Prix total (indicatif)</div><div class="price" id="priceTotal">–</div></div>
+              </div>
+              <div class="muted">* Protect Out est inclus dans Advanced. Proposé en option (+17€/an/utilisateur) si Essential est recommandé et que fraude/phishing est coché.</div>
+            </div>
+            <div>
+              <div class="muted">Scores par produit</div>
+              <div id="scores"></div>
+            </div>
+          </div>
+          <div class="reasons" id="reasons"></div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>3) Pitches prêts à l'emploi</h3>
+            <div id="pitches"></div>
+          </div>
+          <div class="footer">Version 1.2 – moteur de règles basé sur les verticales: Santé, Industrie, Finance, Éducation, Administration, Commerce, BTP, Transport, Énergie.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4) Argumentaire express (auto-généré)</h3>
+        <div id="pitch" class="muted">Remplissez le profil pour générer un pitch adapté…</div>
+      </div>
+    </section>
+
+    <!-- TAB DOCS -->
+    <section id="tab-docs" class="hidden">
+      <div class="card">
+        <h3>Centre de documents – partager au client</h3>
+        <p class="muted">Renseignez ci-dessous vos URLs internes (Drive/SharePoint/Notion). Elles sont mémorisées en <em>local</em> (navigateur) pour l'équipe.</p>
+        <div class="grid">
+          <div>
+            <h4>Documents commerciaux</h4>
+            <div class="row"><input type="url" id="doc-pres-gen" placeholder="URL – Présentation générale (PPT/PDF)"/><button class="outline" onclick="openDoc('doc-pres-gen')">Ouvrir</button></div>
+            <div class="row"><input type="url" id="doc-brochure" placeholder="URL – Brochure produit"/><button class="outline" onclick="openDoc('doc-brochure')">Ouvrir</button></div>
+            <div class="row"><input type="url" id="doc-cas" placeholder="URL – Cas client / Références"/><button class="outline" onclick="openDoc('doc-cas')">Ouvrir</button></div>
+          </div>
+          <div>
+            <h4>Documents techniques</h4>
+            <div class="row"><input type="url" id="doc-archi" placeholder="URL – Architecture / Sécurité (PDF)"/><button class="outline" onclick="openDoc('doc-archi')">Ouvrir</button></div>
+            <div class="row"><input type="url" id="doc-rgpd" placeholder="URL – RGPD / DPA / Hébergement"/><button class="outline" onclick="openDoc('doc-rgpd')">Ouvrir</button></div>
+            <div class="row"><input type="url" id="doc-interop" placeholder="URL – Interop / Intégrations (M365/Google, SIEM)"/><button class="outline" onclick="openDoc('doc-interop')">Ouvrir</button></div>
+          </div>
+        </div>
+        <div class="actions"><button class="outline" onclick="saveDocs()">Sauvegarder dans ce navigateur</button><span class="price-note" id="saveStatus"></span></div>
+      </div>
+    </section>
+
+    <!-- TAB COMPET -->
+    <section id="tab-compet" class="hidden">
+      <div class="card">
+        <h3>Concurrence – comparatif rapide</h3>
+        <div class="two-col">
+          <div>
+            <label>Produit focal</label>
+            <select id="product-focus">
+              <option value="auto">Auto (selon bundle reco)</option>
+              <option value="essential">Protect Essential</option>
+              <option value="advanced">Protect Advanced</option>
+              <option value="coach">Cyber Coach</option>
+              <option value="sikker">Sikker</option>
+              <option value="academy">Cyber Academy</option>
+            </select>
+          </div>
+          <div>
+            <label>Concurrents</label>
+            <select id="competitor"></select>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="compet-card">
+        <h3 id="compet-name">—</h3>
+        <div class="grid">
+          <div>
+            <h4>Positionnement</h4>
+            <div id="compet-pos" class="muted">—</div>
+            <h4 style="margin-top:12px">Forces</h4>
+            <ul id="compet-pros"></ul>
+            <h4 style="margin-top:12px">Faiblesses</h4>
+            <ul id="compet-cons"></ul>
+          </div>
+          <div>
+            <h4>Différenciation MIB</h4>
+            <ul id="compet-diff"></ul>
+            <h4 style="margin-top:12px">Prix indicatif</h4>
+            <div id="compet-price" class="muted">à compléter / dépend du deal</div>
+            <p class="price-note">⚠️ Les prix concurrents sont à valider par votre équipe Pricing. Placeholders fournis.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ====== PRICING ======
+    const PRIX = { essential:66, advanced:89, coach:41, sikker:35, academy:52, protectOut:17 };
+
+    // ====== DOM UTILS ======
+    const el = id => document.getElementById(id);
+    const text = s => (typeof s === 'string' ? s.trim() : s);
+
+    // ====== TABS ======
+    document.querySelectorAll('.tab').forEach(t=>{
+      t.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+        t.classList.add('active');
+        const tab = t.getAttribute('data-tab');
+        document.querySelectorAll('section[id^="tab-"]').forEach(sec=>sec.classList.add('hidden'));
+        el(`tab-${tab}`).classList.remove('hidden');
+      });
+    });
+
+    // ====== INPUTS ======
+    function getInputs(){
+      const secteur = text(el('secteur').value);
+      const taille = text(el('taille').value);
+      const licences = parseInt(el('licences').value || '0', 10);
+      const maturite = text(el('maturite').value);
+      const budget = text(el('budget').value);
+      const reglement = text(el('reglement').value);
+      const multisites = text(el('multisites').value);
+      const pains = Array.from(document.querySelectorAll('.chips input:checked')).map(i=>i.value);
+      return { secteur, taille, licences, maturite, budget, reglement, multisites, pains };
+    }
+
+    // ====== SCORING ======
+    function scoreAll(inp){
+      const { secteur, taille, maturite, budget, reglement, multisites, pains } = inp;
+      const reasons = { essential:[], advanced:[], coach:[], sikker:[], academy:[] };
+      const scores = { essential:0, advanced:0, coach:0, sikker:0, academy:0 };
+      function add(p, val, why){ if(val!==0){ scores[p]+=val; reasons[p].push(`${val>0?'+':''}${val}: ${why}`);} }
+
+      // Essential
+      if(['1-10','11-50'].includes(taille)) add('essential',+3,'Taille ≤ 50 ➜ solution simple préférable');
+      if(['BTP','Commerce','Transport','Industrie'].includes(secteur)) add('essential',+2,'Secteur opérationnel ➜ besoin de base mail');
+      if(maturite==='Faible') add('essential',+2,'Maturité faible');
+      if(budget==='Faible') add('essential',+2,'Budget contraint');
+      if(pains.includes('phishing')||pains.includes('fraude')) add('essential',+1,'Phishing/Fraude mentionné');
+      if(multisites==='Non') add('essential',+1,'Organisation simple');
+      if(['101-250','250-1000','1000+'].includes(taille)) add('essential',-3,'Taille ≥ 101 ➜ base trop limitée');
+      if(maturite==='Élevée') add('essential',-2,'Maturité élevée ➜ préférer Advanced');
+
+      // Advanced
+      if(['101-250','250-1000','1000+'].includes(taille)) add('advanced',+3,'Taille ≥ 101 ➜ besoin pilotage/alerting');
+      if(['Santé','Finance','Éducation','Administration','Énergie'].includes(secteur)) add('advanced',+3,'Secteur sensible ou régulé');
+      if(reglement==='Oui') add('advanced',+3,'Contraintes réglementaires');
+      if(maturite==='Élevée') add('advanced',+2,'Maturité élevée ➜ intégration SIEM/IA');
+      if(pains.includes('gouvernance')||pains.includes('ransomware')) add('advanced',+2,'Gouvernance/menaces avancées');
+      if(multisites==='Oui') add('advanced',+1,'Multi-sites / prestataires');
+      if(['1-10','11-50'].includes(taille)) add('advanced',-3,'Taille ≤ 50 ➜ souvent surdimensionné');
+      if(budget==='Faible') add('advanced',-2,'Budget contraint');
+
+      // Coach
+      if(pains.includes('phishing')||pains.includes('fraude')||pains.includes('sensibilisation')) add('coach',+3,'Besoin de mesurer le risque humain');
+      if(reglement==='Oui') add('coach',+3,'Obligation/attente de preuve');
+      if(['Santé','Finance','Administration','Éducation','Commerce','BTP'].includes(secteur)) add('coach',+2,'Secteur exposé au facteur humain');
+      if(['Moyenne','Élevée'].includes(maturite)) add('coach',+2,'Organisation prête à piloter des KPI');
+      if(['11-50','51-100','101-250','250-1000','1000+'].includes(taille)) add('coach',+1,'Population suffisante pour campagnes');
+      if(budget==='Faible' && taille==='1-10') add('coach',-2,'Micro-budget + micro-équipe');
+
+      // Sikker
+      if(multisites==='Oui') add('sikker',+3,'Multi-sites / prestataires ➜ partage d’accès');
+      if(pains.includes('acces')||pains.includes('rotation')) add('sikker',+3,'Accès partagés / rotation du personnel');
+      if(['Industrie','Commerce','BTP','Éducation','Transport'].includes(secteur)) add('sikker',+2,'Secteur à comptes partagés');
+      if(['1-10','11-50','51-100','101-250'].includes(taille)) add('sikker',+2,'Pertinent jusqu’à 250 pour IAM léger');
+      if(maturite==='Moyenne') add('sikker',+1,'Maturité moyenne');
+      if(taille==='1000+') add('sikker',-2,'Très grandes orga ➜ IAM déjà présent');
+
+      // Academy
+      if(reglement==='Oui') add('academy',+3,'Conformité / sensibilisation exigée');
+      if(['Finance','Santé','Éducation','Administration','Énergie'].includes(secteur)) add('academy',+3,'Secteur où la formation est valorisée');
+      if(['Moyenne','Élevée'].includes(maturite)) add('academy',+2,'Culture process/formation');
+      if(['51-100','101-250','250-1000','1000+'].includes(taille)) add('academy',+2,'Taille suffisante pour programme');
+      if(pains.includes('conformite')||pains.includes('sensibilisation')) add('academy',+1,'Besoin de preuve/pédagogie');
+      if(taille==='1-10') add('academy',-3,'Micro-structure');
+      if(budget==='Faible') add('academy',-2,'Budget contraint');
+
+      return { scores, reasons };
+    }
+
+    // ====== PITCHES PRODUITS (sales-ready) ======
+    const LABELS = { essential:'Protect Essential', advanced:'Protect Advanced', coach:'Cyber Coach', sikker:'Sikker', academy:'Cyber Academy' };
+
+    function productPitch(key, inp){
+      const s = inp.secteur.trim();
+      const t = inp.taille.trim();
+      switch(key){
+        case 'coach':
+          return `<div class="pitch-block"><strong>Pourquoi Cyber Coach ?</strong><br/>`+
+          `Réduire ${['Finance','Commerce','BTP'].includes(s)?'les fraudes financières':''}${['Finance','Commerce','BTP'].includes(s)?'':'les risques humains'} en <em>mesurant</em> la vulnérabilité réelle des équipes (campagnes de phishing simulées). `+
+          `KPI parlants pour la direction, plan d’actions ciblé par métier, et preuve de sensibilisation${inp.reglement==='Oui'?' conforme aux attentes réglementaires':''}.`+
+          `</div>`;
+        case 'essential':
+          return `<div class="pitch-block"><strong>Pourquoi Protect (Essential) ?</strong><br/>`+
+          `Bloquer immédiatement spams, malwares et tentatives de phishing sur la messagerie. `+
+          `${inp.pains?.includes('fraude')||inp.pains?.includes('phishing')? 'Ajoutez Protect Out (+17€/utilisateur/an) pour sécuriser aussi les e‑mails sortants (anti‑BEC / faux RIB). ':''}`+
+          `Déploiement simple, impact rapide, idéal pour ${['1-10','11-50'].includes(t)?'TPE/PME et équipes sans DSI':'sites secondaires ou filiales'}.`+
+          `</div>`;
+        case 'advanced':
+          return `<div class="pitch-block"><strong>Pourquoi Protect (Advanced) ?</strong><br/>`+
+          `Protection multi‑couches avec IA, détection du spear‑phishing et alerting centralisé. `+
+          `${inp.multisites==='Oui'?'S’intègre à vos environnements multi‑sites et SIEM pour un pilotage unifié. ':''}`+
+          `Secure Link & quarantaine intelligentes pour réduire le risque utilisateur et accélérer la remédiation.`+
+          `</div>`;
+        case 'sikker':
+          return `<div class="pitch-block"><strong>Pourquoi Sikker ?</strong><br/>`+
+          `Sécuriser les <em>accès partagés</em> (comptes génériques, prestataires, chantiers, magasins) et la rotation des équipes. `+
+          `Traçabilité, partage contrôlé et moins de mots de passe en clair. `+
+          `${['Commerce','BTP','Éducation','Industrie','Transport'].includes(s)?'Parfait pour environnements multi‑sites / terrain.':''}`+
+          `</div>`;
+        case 'academy':
+          return `<div class="pitch-block"><strong>Pourquoi Cyber Academy ?</strong><br/>`+
+          `Modules e‑learning pour maintenir la vigilance dans la durée, avec attestation. `+
+          `${inp.reglement==='Oui'?'Alimente vos plans de conformité (RGPD / DORA / NIS2). ':''}`+
+          `Idéal à partir de 50 collaborateurs pour industrialiser la sensibilisation.`+
+          `</div>`;
+      }
+      return '';
+    }
+
+    // ====== DOCS – localStorage helpers ======
+    const DOC_KEYS = ['doc-pres-gen','doc-brochure','doc-cas','doc-archi','doc-rgpd','doc-interop'];
+    function saveDocs(){
+      DOC_KEYS.forEach(k=>localStorage.setItem(k, el(k).value || ''));
+      el('saveStatus').textContent = '✓ Enregistré localement';
+      setTimeout(()=>el('saveStatus').textContent='',2000);
+    }
+    function loadDocs(){ DOC_KEYS.forEach(k=>{ const v = localStorage.getItem(k)||''; if(el(k)) el(k).value=v; }); }
+    function openDoc(id){ const url=el(id).value; if(url) window.open(url,'_blank'); }
+
+    // ====== COMPETITEURS (placeholders internes à compléter Pricing) ======
+    const COMPET = {
+      essential:[
+        { name:'Hornetsecurity', pos:'Filtrage email cloud européen', pros:['Couverture mail solide','Déploiement rapide'], cons:['Pitch technique peu différencié','Tarifs variables'], diff:['Souveraineté FR','Protect Out en option','Pitch TPE simple'], price:'à compléter' },
+        { name:'Proofpoint Essentials', pos:'Protection email PME', pros:['Réputation marché','Fonctions avancées'], cons:['Coût plus élevé','Complexité pour TPE'], diff:['Simplicité + coût total réduit','Pitch non technique'], price:'à compléter' }
+      ],
+      advanced:[
+        { name:'Proofpoint Enterprise', pos:'Suite email sécurisée', pros:['Très complet','Référent grands comptes'], cons:['Prix premium','Implémentation lourde'], diff:['IA propriétaire + Secure Link','Souveraineté / hébergement FR','Time‑to‑value rapide'], price:'à compléter' },
+        { name:'Mimecast', pos:'Email Security & Awareness', pros:['Large écosystème','Fonctions avancées'], cons:['Prix / contrat multi‑années','Complexité'], diff:['Bundle Coach + Academy natif','Protect Out inclus'], price:'à compléter' }
+      ],
+      coach:[
+        { name:'KnowBe4', pos:'Phishing simulation & awareness', pros:['Catalogue énorme','Référent mondial'], cons:['Anglo‑centré','Coût catalogue'], diff:['Focalisé mesure FR','Pitch simple pour direction'], price:'à compléter' },
+        { name:'Cofense', pos:'Anti‑phishing & reporting', pros:['Bon reporting','Références'], cons:['Pricing premium','Implémentation'], diff:['Simplicité + intégration bundle Protect'], price:'à compléter' }
+      ],
+      sikker:[
+        { name:'1Password Business', pos:'Gestionnaire de mots de passe', pros:['UX très bonne','Partage sécurisé'], cons:['Focalisé mots de passe','Peu de gouvernance multi‑sites'], diff:['Angle “comptes partagés” terrain','Bundle avec Protect/Coach'], price:'à compléter' },
+        { name:'LastPass Business', pos:'Password Manager', pros:['Connu du marché'], cons:['Préoccupations passées de sécu','Image à adresser'], diff:['Souveraineté / posture sécurité','Accompagnement MSP'], price:'à compléter' }
+      ],
+      academy:[
+        { name:'Hoxhunt / KnowBe4 training', pos:'Catalogue e‑learning', pros:['Large contenu'], cons:['Pas adapté FR parfois','Coûts modules'], diff:['Attestation claire + FR natif','Bundle avec Coach'], price:'à compléter' }
+      ]
+    };
+
+    function populateCompetitors(focus){
+      const focusKey = focus==='auto' ? inferFocusFromBundle() : focus;
+      const list = COMPET[focusKey] || [];
+      const sel = el('competitor');
+      sel.innerHTML = '';
+      list.forEach((c,i)=>{
+        const opt = document.createElement('option');
+        opt.value = String(i); opt.textContent = c.name; sel.appendChild(opt);
+      });
+      if(list.length){ renderCompetitor(focusKey, 0); }
+      else{ el('compet-name').textContent='—'; el('compet-pos').textContent='—'; el('compet-pros').innerHTML=''; el('compet-cons').innerHTML=''; el('compet-diff').innerHTML=''; el('compet-price').textContent='—'; }
+    }
+
+    function renderCompetitor(key, idx){
+      const c = (COMPET[key]||[])[idx];
+      if(!c) return;
+      el('compet-name').textContent = c.name + ' — ' + (c.pos||'');
+      el('compet-pos').textContent = c.pos || '';
+      el('compet-pros').innerHTML = (c.pros||[]).map(x=>`<li>${x}</li>`).join('');
+      el('compet-cons').innerHTML = (c.cons||[]).map(x=>`<li>${x}</li>`).join('');
+      el('compet-diff').innerHTML = (c.diff||[]).map(x=>`<li>${x}</li>`).join('');
+      el('compet-price').textContent = c.price || 'à compléter';
+    }
+
+    el('product-focus').addEventListener('change', e=>populateCompetitors(e.target.value));
+    el('competitor').addEventListener('change', e=>{
+      const focus = el('product-focus').value==='auto' ? inferFocusFromBundle() : el('product-focus').value;
+      renderCompetitor(focus, parseInt(e.target.value,10)||0);
+    });
+
+    function inferFocusFromBundle(){
+      const pills = Array.from(document.querySelectorAll('#bundlePills .pill')).map(p=>p.textContent);
+      const map = { 'Protect Advanced':'advanced', 'Protect Essential':'essential', 'Cyber Coach':'coach', 'Sikker':'sikker', 'Cyber Academy':'academy' };
+      // priorité: advanced > essential > coach > sikker > academy
+      for(const label of ['Protect Advanced','Protect Essential','Cyber Coach','Sikker','Cyber Academy']){
+        if(pills.includes(label)) return map[label];
+      }
+      return 'advanced';
+    }
+
+    // ====== RENDER RECO ======
+    function recommend(){
+      const inp = getInputs();
+      const { scores, reasons } = scoreAll(inp);
+
+      const order = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+      const top3 = order.slice(0,3).map(([k])=>k);
+
+      // Pricing per user
+      const priceUser = top3.reduce((sum,p)=> sum + PRIX[p], 0);
+
+      // Protect Out suggestion
+      const suggestProtectOut = top3.includes('essential') && (inp.pains.includes('fraude') || inp.pains.includes('phishing'));
+      const priceUserWithOut = priceUser + (suggestProtectOut ? PRIX.protectOut : 0);
+      const total = priceUserWithOut * Math.max(1, inp.licences||0);
+
+      // Render bundle pills
+      el('bundlePills').innerHTML = top3.map(k=>`<span class="pill">${LABELS[k]}</span>`).join('');
+      if(suggestProtectOut){
+        el('bundlePills').insertAdjacentHTML('beforeend', `<div class="warn">Suggestion : ajouter Protect Out (+17€/utilisateur/an) pour sécuriser les e‑mails sortants (anti‑BEC / faux RIB). Inclus d'office dans Advanced.</div>`);
+      }
+
+      // Prices
+      el('priceUser').textContent = priceUserWithOut.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+      el('priceTotal').textContent = total.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+
+      // Scores bars
+      const maxScore = Math.max(...Object.values(scores),1);
+      el('scores').innerHTML = Object.entries(scores).map(([k,v])=>{
+        return `<div style="margin:8px 0;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:4px;"><span>${LABELS[k]}</span><span class="mono">${v}</span></div>
+          <div class="scorebar"><div style="width:${Math.round((v/maxScore)*100)}%"></div></div>
+        </div>`;
+      }).join('');
+
+      // Reasons (top3 only)
+      el('reasons').innerHTML = top3.map(p=>{
+        const list = reasons[p].map(r=>`<li>${r}</li>`).join('');
+        return `<div style="margin-top:12px"><strong>${LABELS[p]} – pourquoi ?</strong><ul>${list}</ul></div>`;
+      }).join('');
+
+      // Product pitches
+      el('pitches').innerHTML = top3.map(p=>productPitch(p, inp)).join('');
+
+      // Pitch generator (global)
+      const pitch = [];
+      const seg = `${inp.secteur} • ${inp.taille}`;
+      pitch.push(`<strong>Contexte :</strong> ${seg}${inp.reglement==='Oui' ? ' • contraintes réglementaires' : ''}${inp.multisites==='Oui' ? ' • multi-sites/prestataires' : ''}.`);
+      if(inp.pains.length){ pitch.push(`<strong>Enjeux :</strong> ${inp.pains.join(', ')}.`); }
+      pitch.push(`<strong>Reco :</strong> ${top3.map(t=>LABELS[t]).join(' + ')}${suggestProtectOut?' (+ Protect Out)':''}.`);
+      pitch.push(`<strong>Argumentaire :</strong> `+
+        `${top3.includes('advanced')?'protection multi‑couches avec IA et alerting, ':''}`+
+        `${top3.includes('essential')?'filtrage mail simple et efficace, ':''}`+
+        `${top3.includes('coach')?'mesure de vulnérabilité humaine (phishing simulé), ':''}`+
+        `${top3.includes('sikker')?'gouvernance des accès partagés/prestataires, ':''}`+
+        `${top3.includes('academy')?'sensibilisation continue (e‑learning, attestation)':''}`.replace(/, $/,''));
+      el('pitch').innerHTML = pitch.join('<br/>');
+
+      // Update competition tab suggestions
+      populateCompetitors('auto');
+    }
+
+    // ====== INIT ======
+    function resetAll(){
+      document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+      el('licences').value=25;
+      document.querySelectorAll('.chips input').forEach(i=>i.checked=false);
+      el('bundlePills').innerHTML=''; el('priceUser').textContent='–'; el('priceTotal').textContent='–';
+      el('scores').innerHTML=''; el('reasons').innerHTML=''; el('pitches').innerHTML='';
+      el('pitch').textContent='Remplissez le profil pour générer un pitch adapté…';
+      populateCompetitors('auto');
+    }
+
+    el('btnReco')?.addEventListener('click', recommend);
+    el('btnReset')?.addEventListener('click', resetAll);
+
+    loadDocs();
+    resetAll();
+  </script>
+</body>
+</html>
